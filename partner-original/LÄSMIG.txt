@@ -16,9 +16,10 @@ webbversionerna i images/partner/ läggs upp.
 
    fil   = loggans filnamn här i mappen. Lämna tom om loggan saknas –
            då visas namnet i stället.
-   namn  = partnerns namn (syns under loggan)
+   namn  = partnerns namn. Syns inte på sidan, men läses upp av skärmläsare.
+           Saknas loggan visas namnet i stället.
    text  = en rad om vad ni gör ihop (valfri)
-   lank  = partnerns hemsida (valfri). Namnet blir då en länk.
+   lank  = partnerns hemsida (valfri). Loggan blir då klickbar.
 
 3. Kör i projektmappen:   python tools/partner.py
 

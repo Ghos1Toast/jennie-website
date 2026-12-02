@@ -686,7 +686,6 @@ html:not(.js) .menu-toggle { display: none; }
 .contact-list a { color: var(--color-teal-deep); }
 /* F-skatt: en tyst bekräftelse med bock, där man bestämmer sig för att höra av sig */
 .contact-fskatt { display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-5); font-weight: 600; color: var(--color-teal-deep); }
-.contact-reply { margin-top: var(--space-5); padding-top: var(--space-5); border-top: 1px solid var(--color-rule); }
 
 .form-note { font-size: var(--text-sm); color: var(--color-ink-muted); }
 .form-status { min-height: 1.5em; font-weight: 600; }
@@ -783,16 +782,11 @@ html:not(.js) .menu-toggle { display: none; }
 }
 @media (min-width: 900px) { .partner-logo { height: 6.5rem; } }
 .partner-logo picture { display: contents; }
+a.partner-logo { text-decoration: none; }
+a.partner-logo:hover img { opacity: 0.8; }
 .partner-logo img { max-width: min(100%, 10rem); max-height: 100%; width: auto; height: auto; object-fit: contain; }
 .partner-logo--text {
   font: 600 1.375rem/1.2 var(--font-display);
-  color: var(--color-teal-deep);
-}
-.partner-name a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
-.partner-name {
-  margin-top: var(--space-3);
-  font: 600 1.25rem/1.2 var(--font-display);
-  letter-spacing: 0.01em;
   color: var(--color-teal-deep);
 }
 .partner-what { margin-top: var(--space-1); font-size: var(--text-sm); color: var(--color-ink-muted); }

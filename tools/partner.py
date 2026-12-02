@@ -10,9 +10,9 @@ Vad skriptet gör:
 1. Läser partner.csv (en rad per partner, i den ordning de ska visas).
    Kolumner: fil;namn;text;lank
      fil   = loggans filnamn i partner-original/ (kan lämnas tom – då visas bara namnet)
-     namn  = partnerns namn
+     namn  = partnerns namn (syns inte, men läses upp av skärmläsare; visas om loggan saknas)
      text  = en rad om vad ni gör ihop (valfri)
-     lank  = partnerns hemsida, t.ex. https://exempel.se (valfri)
+     lank  = partnerns hemsida, t.ex. https://exempel.se (valfri) – loggan blir då klickbar
 2. Gör webbversioner av loggorna till images/partner/ (PNG och WebP, genomskinlig
    bakgrund behålls). SVG-loggor kopieras som de är – det är bästa formatet för loggor.
 3. Skriver in partnerna i index.html mellan PARTNER:START och PARTNER:SLUT.
@@ -44,9 +44,7 @@ START = "<!-- PARTNER:START – genereras av tools/partner.py, ändra inte för 
 END = "<!-- PARTNER:SLUT -->"
 
 PLACEHOLDER = ('<li class="partner">\n'
-               '  <div class="partner-logo">[PLATSHÅLLARE: logga]</div>\n'
-               '  <p class="partner-name"><span class="ph">[SAKNAS: namn]</span></p>\n'
-               '  <p class="partner-what"><span class="ph">[SAKNAS: en rad om vad ni gör ihop]</span></p>\n'
+               '  <div class="partner-logo"><span class="ph">[PLATSHÅLLARE: logga]</span></div>\n'
                '</li>\n') * 3
 
 warnings = []
@@ -90,6 +88,8 @@ def make_logo(src, name):
 
 
 def item_html(row, logo):
+    """Bara loggan visas (inget namn under). Namnet blir loggans alt-text, så att skärmläsare
+    får veta vem det är. Saknas loggan visas namnet i stället. Med länk blir loggan klickbar."""
     name = html.escape(row.get("namn", ""))
     text = html.escape(row.get("text", ""))
     link = row.get("lank", "") or row.get("länk", "")
@@ -98,25 +98,27 @@ def item_html(row, logo):
         link = ""
     if link and not re.match(r"https?://", link):
         link = "https://" + link
-    # Namnet står som text under loggan, så loggan behöver ingen egen alt-text
-    alt = "" if name else html.escape(f"Logotyp {row.get('fil', '')}")
     if logo:
         src, w, h, webp = logo
         size = f' width="{w}" height="{h}"' if w else ""
-        img = f'<img src="{src}"{size} loading="lazy" decoding="async" alt="{alt}">'
+        alt = name or html.escape(f"Logotyp {row.get('fil', '')}")
+        inner = f'<img src="{src}"{size} loading="lazy" decoding="async" alt="{alt}">'
         if webp:
-            img = (f'<picture>\n'
-                   f'    <source type="image/webp" srcset="{webp}">\n'
-                   f'    {img}\n'
-                   f'  </picture>')
-        logo_div = f'  <div class="partner-logo">\n    {img.replace(chr(10), chr(10) + "  ")}\n  </div>\n'
+            inner = (f'<picture>\n'
+                     f'    <source type="image/webp" srcset="{webp}">\n'
+                     f'    {inner}\n'
+                     f'  </picture>')
+        inner = f'\n    {inner.replace(chr(10), chr(10) + "  ")}\n  '
+        cls = "partner-logo"
     else:
-        logo_div = f'  <div class="partner-logo partner-logo--text" aria-hidden="true">{name}</div>\n'
-    name_html = f'<a href="{html.escape(link, quote=True)}" rel="noopener">{name}</a>' if link else name
+        inner, cls = name, "partner-logo partner-logo--text"
+    if link:
+        logo_html = f'  <a class="{cls}" href="{html.escape(link, quote=True)}" rel="noopener">{inner}</a>\n'
+    else:
+        logo_html = f'  <div class="{cls}">{inner}</div>\n'
     text_p = f'  <p class="partner-what">{text}</p>\n' if text else ""
     return (f'<li class="partner">\n'
-            f'{logo_div}'
-            f'  <p class="partner-name">{name_html}</p>\n'
+            f'{logo_html}'
             f'{text_p}'
             f'</li>\n')
 
