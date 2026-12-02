@@ -1,5 +1,4 @@
 # Alla sökmotorer får läsa hela sajten.
-# OBS: sidorna har fortfarande noindex i <head> tills sajten lanseras.
 User-agent: *
 Allow: /
 
